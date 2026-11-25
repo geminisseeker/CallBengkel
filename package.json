@@ -1,0 +1,27 @@
+{
+  "name": "callbengkel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CallBengkel: aplikasi web bengkel panggilan",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "dev:css": "tailwindcss -i ./src/input.css -o ./public/css/style.css --watch",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/css/style.css --minify"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "tailwindcss": "^3.4.17"
+  }
+}

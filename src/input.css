@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Warna: Gelap sebagai bawaan, Terang mengikuti pengaturan sistem pengguna. */
+:root {
+  color-scheme: dark;
+  --bg: #111315;
+  --surface: #1b1f22;
+  --surface-2: #262b2f;
+  --garis: #353b40;
+  --garis-input: #5a636a;
+  --teks: #f3f4f4;
+  --teks-sekunder: #a9b0b5;
+  --aksi: #19b35e;
+  --di-atas-aksi: #111315;
+  --ditolak-bg: #4d1616;
+  --ditolak-fg: #ffb3ab;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5f8f5;
+    --surface: #ffffff;
+    --surface-2: #e8f0ea;
+    --garis: #d3ded6;
+    --garis-input: #8fa397;
+    --teks: #14211a;
+    --teks-sekunder: #4f5f56;
+    --aksi: #007a38;
+    --di-atas-aksi: #f5f8f5;
+    --ditolak-bg: #fbdada;
+    --ditolak-fg: #8a1c1c;
+  }
+}
+
+@layer components {
+  /* Lebar isi halaman: 120px di kiri-kanan pada layar 1920px */
+  .wrap {
+    @apply mx-auto w-full max-w-[1920px] px-4 md:px-12 xl:px-[120px];
+  }
+
+  .card {
+    @apply rounded-xl border border-garis bg-surface p-5 sm:p-6;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-wider text-aksi;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-teks-sekunder;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-garis-input bg-bg px-3 py-2.5 text-sm text-teks
+      placeholder:text-teks-sekunder focus:outline-none focus:ring-2 focus:ring-aksi disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply inline-flex w-full items-center justify-center rounded-lg bg-aksi px-4 py-3 text-sm font-bold
+      uppercase tracking-wide text-di-atas-aksi transition hover:opacity-90
+      focus:outline-none focus:ring-2 focus:ring-aksi focus:ring-offset-2 focus:ring-offset-surface;
+  }
+
+  .link-aksi {
+    @apply font-semibold text-aksi hover:underline;
+  }
+
+  .dropzone {
+    @apply flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed
+      border-garis-input px-3 py-5 text-center text-teks transition hover:bg-surface-2
+      focus-within:ring-2 focus-within:ring-aksi;
+  }
+}

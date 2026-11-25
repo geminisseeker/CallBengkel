@@ -1,0 +1,29 @@
+<section class="wrap grid items-start gap-10 py-8 lg:grid-cols-[1fr_560px] lg:py-14">
+  <%- include('hero') %>
+
+  <div class="card">
+    <p class="eyebrow">Masuk</p>
+    <h1 class="mt-2 font-display text-2xl font-bold">Masuk ke CallBengkel</h1>
+    <p class="mt-2 text-sm text-teks-sekunder">Pelanggan, bengkel, dan admin masuk dari sini. Halaman setelah masuk menyesuaikan peran kamu.</p>
+
+    <% if (error) { %>
+      <div role="alert" class="mt-4 rounded-lg bg-ditolak-bg px-3 py-2.5 text-sm text-ditolak-fg"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/masuk" class="mt-5 space-y-4">
+      <div>
+        <label for="email" class="field-label">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="nama@email.com" class="field-input">
+      </div>
+
+      <div>
+        <label for="password" class="field-label">Kata sandi</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="field-input">
+      </div>
+
+      <button type="submit" class="btn-primary">Masuk</button>
+    </form>
+
+    <p class="mt-5 text-center text-sm text-teks-sekunder">Belum punya akun? <a href="/daftar" class="link-aksi">Daftar</a></p>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+<%# Tampilan sederhana untuk status validasi bengkel: menunggu atau ditolak. %>
+<% const ditolak = bengkel.status_validasi === 'ditolak'; %>
+<section class="wrap py-8 lg:py-14">
+  <p class="eyebrow">Verifikasi bengkel</p>
+  <h1 class="mt-2 font-display text-3xl font-bold uppercase lg:text-5xl"><%= ditolak ? 'Validasi ditolak' : 'Menunggu validasi' %></h1>
+
+  <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_560px]">
+    <div class="space-y-4">
+      <div class="card py-8 text-center">
+        <p class="font-display text-xl font-bold"><%= ditolak ? 'Pendaftaran belum disetujui' : 'Data bengkelmu sedang ditinjau' %></p>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-teks-sekunder">
+          <% if (ditolak) { %>
+            Admin CallBengkel belum bisa menyetujui bengkelmu. Perbaiki data sesuai catatan di bawah, lalu ajukan ulang.
+          <% } else { %>
+            Admin CallBengkel memeriksa data dan dokumen bengkelmu. Biasanya selesai dalam 1×24 jam, kami kabari lewat email dan notifikasi.
+          <% } %>
+        </p>
+      </div>
+
+      <% if (ditolak && bengkel.catatan_penolakan) { %>
+        <div class="card">
+          <p class="field-label">Catatan dari admin</p>
+          <p class="text-sm"><%= bengkel.catatan_penolakan %></p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Ringkasan pendaftaran</p>
+      <dl class="mt-3 space-y-2 text-sm">
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Bengkel</dt><dd class="text-right"><%= bengkel.nama_usaha %></dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Alamat</dt><dd class="text-right"><%= bengkel.alamat %>, <%= bengkel.kota %></dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder"><%= ditolak ? 'Ditinjau' : 'Dikirim' %></dt>
+          <dd class="text-right"><%= new Date(ditolak ? bengkel.ditinjau_at : bengkel.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) %></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

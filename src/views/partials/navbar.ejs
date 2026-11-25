@@ -1,0 +1,53 @@
+<%
+  // Menu mengikuti peran. Pengunjung yang belum masuk hanya melihat Beranda.
+  const menus = {
+    pengguna: [['Beranda', '/'], ['Pesanan', '/pesanan'], ['Profil', '/profil']],
+    bengkel:  [['Dasbor', '/bengkel'], ['Pesanan', '/bengkel/pesanan'], ['Katalog', '/bengkel/katalog'], ['Profil', '/bengkel/profil']],
+    admin:    [['Validasi bengkel', '/admin/validasi'], ['Bengkel', '/admin/bengkel'], ['Pengguna', '/admin/pengguna']]
+  };
+  const items = user ? menus[user.role] : [['Beranda', '/']];
+  // Menu menyala hanya di halaman daftarnya sendiri (cocok persis),
+  // jadi halaman detail pesanan tidak menyalakan menu "Pesanan".
+  const aktif = (href) => currentPath === href;
+%>
+<header class="border-b border-garis bg-surface">
+  <div class="wrap flex h-[70px] items-center justify-between">
+    <%- include('logo') %>
+
+    <nav class="hidden items-center gap-9 md:flex" aria-label="Menu utama">
+      <% items.forEach(([label, href]) => { %>
+        <a href="<%= href %>" class="text-sm <%= aktif(href) ? 'font-semibold text-aksi' : 'text-teks-sekunder hover:text-teks' %>"
+           <%- aktif(href) ? 'aria-current="page"' : '' %>><%= label %></a>
+      <% }) %>
+
+      <% if (user) { %>
+        <span class="grid h-[30px] w-[30px] place-items-center rounded-md bg-surface-2 text-xs font-bold text-aksi" title="<%= user.nama %>"><%= user.nama.charAt(0).toUpperCase() %></span>
+        <form method="POST" action="/keluar"><button type="submit" class="text-sm text-teks-sekunder hover:text-teks">Keluar</button></form>
+      <% } else { %>
+        <a href="/masuk" class="text-sm <%= aktif('/masuk') ? 'font-semibold text-aksi' : 'text-teks-sekunder hover:text-teks' %>">Masuk</a>
+        <a href="/daftar" class="rounded-lg bg-aksi px-4 py-2 text-xs font-bold uppercase tracking-wide text-di-atas-aksi hover:opacity-90">Daftar</a>
+      <% } %>
+    </nav>
+
+    <button type="button" id="tombol-menu" class="grid h-10 w-10 place-items-center rounded-lg border border-garis text-teks md:hidden"
+            aria-label="Buka menu" aria-expanded="false" aria-controls="menu-hp">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 4h14M2 9h14M2 14h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <nav id="menu-hp" class="hidden border-t border-garis md:hidden" aria-label="Menu utama (HP)">
+    <div class="wrap flex flex-col py-2">
+      <% items.forEach(([label, href]) => { %>
+        <a href="<%= href %>" class="py-3 text-sm <%= aktif(href) ? 'font-semibold text-aksi' : 'text-teks' %>"><%= label %></a>
+      <% }) %>
+      <% if (!user) { %>
+        <a href="/masuk" class="py-3 text-sm <%= aktif('/masuk') ? 'font-semibold text-aksi' : 'text-teks' %>">Masuk</a>
+        <a href="/daftar" class="py-3 text-sm <%= aktif('/daftar') ? 'font-semibold text-aksi' : 'text-teks' %>">Daftar</a>
+      <% } else { %>
+        <form method="POST" action="/keluar"><button type="submit" class="py-3 text-sm text-teks">Keluar</button></form>
+      <% } %>
+    </div>
+  </nav>
+</header>
