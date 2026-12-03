@@ -11,7 +11,6 @@ router.post('/masuk', requireGuest, auth.masuk);
 router.get('/daftar', requireGuest, auth.formDaftar);
 router.post('/daftar', requireGuest, auth.unggahDaftar, auth.daftar);
 
-// Keluar memakai POST (tombol di navbar), bukan GET, supaya tidak bisa dipicu dari tautan lain.
 router.post('/keluar', requireLogin, auth.keluar);
 
 router.get('/bengkel/status', requireRole('bengkel'), bengkel.statusValidasi);

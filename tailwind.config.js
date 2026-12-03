@@ -1,4 +1,3 @@
-/** Token warna disalin dari Figma (koleksi "D Warna"). Nilainya ada di src/input.css. */
 module.exports = {
   content: ['./src/views/**/*.ejs', './public/js/**/*.js'],
   theme: {
@@ -17,8 +16,9 @@ module.exports = {
         'ditolak-fg': 'var(--ditolak-fg)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        display: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
     },
   },

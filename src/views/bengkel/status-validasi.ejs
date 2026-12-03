@@ -1,13 +1,12 @@
-<%# Tampilan sederhana untuk status validasi bengkel: menunggu atau ditolak. %>
 <% const ditolak = bengkel.status_validasi === 'ditolak'; %>
 <section class="wrap py-8 lg:py-14">
   <p class="eyebrow">Verifikasi bengkel</p>
-  <h1 class="mt-2 font-display text-3xl font-bold uppercase lg:text-5xl"><%= ditolak ? 'Validasi ditolak' : 'Menunggu validasi' %></h1>
+  <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl"><%= ditolak ? 'Validasi ditolak' : 'Menunggu validasi' %></h1>
 
   <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_560px]">
     <div class="space-y-4">
       <div class="card py-8 text-center">
-        <p class="font-display text-xl font-bold"><%= ditolak ? 'Pendaftaran belum disetujui' : 'Data bengkelmu sedang ditinjau' %></p>
+        <p class="font-display text-xl font-semibold"><%= ditolak ? 'Pendaftaran belum disetujui' : 'Data bengkelmu sedang ditinjau' %></p>
         <p class="mx-auto mt-2 max-w-xl text-sm text-teks-sekunder">
           <% if (ditolak) { %>
             Admin CallBengkel belum bisa menyetujui bengkelmu. Perbaiki data sesuai catatan di bawah, lalu ajukan ulang.

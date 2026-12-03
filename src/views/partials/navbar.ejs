@@ -1,17 +1,14 @@
 <%
-  // Menu mengikuti peran. Pengunjung yang belum masuk hanya melihat Beranda.
   const menus = {
     pengguna: [['Beranda', '/'], ['Pesanan', '/pesanan'], ['Profil', '/profil']],
     bengkel:  [['Dasbor', '/bengkel'], ['Pesanan', '/bengkel/pesanan'], ['Katalog', '/bengkel/katalog'], ['Profil', '/bengkel/profil']],
     admin:    [['Validasi bengkel', '/admin/validasi'], ['Bengkel', '/admin/bengkel'], ['Pengguna', '/admin/pengguna']]
   };
   const items = user ? menus[user.role] : [['Beranda', '/']];
-  // Menu menyala hanya di halaman daftarnya sendiri (cocok persis),
-  // jadi halaman detail pesanan tidak menyalakan menu "Pesanan".
   const aktif = (href) => currentPath === href;
 %>
 <header class="border-b border-garis bg-surface">
-  <div class="wrap flex h-[70px] items-center justify-between">
+  <div class="wrap flex h-[72px] items-center justify-between">
     <%- include('logo') %>
 
     <nav class="hidden items-center gap-9 md:flex" aria-label="Menu utama">
@@ -21,11 +18,11 @@
       <% }) %>
 
       <% if (user) { %>
-        <span class="grid h-[30px] w-[30px] place-items-center rounded-md bg-surface-2 text-xs font-bold text-aksi" title="<%= user.nama %>"><%= user.nama.charAt(0).toUpperCase() %></span>
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-surface-2 text-xs font-semibold text-aksi" title="<%= user.nama %>"><%= user.nama.charAt(0).toUpperCase() %></span>
         <form method="POST" action="/keluar"><button type="submit" class="text-sm text-teks-sekunder hover:text-teks">Keluar</button></form>
       <% } else { %>
         <a href="/masuk" class="text-sm <%= aktif('/masuk') ? 'font-semibold text-aksi' : 'text-teks-sekunder hover:text-teks' %>">Masuk</a>
-        <a href="/daftar" class="rounded-lg bg-aksi px-4 py-2 text-xs font-bold uppercase tracking-wide text-di-atas-aksi hover:opacity-90">Daftar</a>
+        <a href="/daftar" class="rounded-lg bg-aksi px-4 py-2 text-xs font-semibold text-di-atas-aksi hover:opacity-90">Daftar</a>
       <% } %>
     </nav>
 

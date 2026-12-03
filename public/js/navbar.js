@@ -1,4 +1,3 @@
-// Tombol menu di tampilan HP: buka dan tutup daftar menu.
 (function () {
   var tombol = document.getElementById('tombol-menu');
   var menu = document.getElementById('menu-hp');

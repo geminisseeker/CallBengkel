@@ -8,8 +8,6 @@ const Bengkel = require('../models/bengkel');
 const { halamanSetelahMasuk } = require('../middleware/auth');
 
 const BCRYPT_COST = 10;
-// Hash palsu untuk membandingkan kata sandi saat email tidak ditemukan,
-// supaya waktu respons sama dan email yang terdaftar tidak bisa ditebak.
 const HASH_PALSU = bcrypt.hashSync('kata-sandi-palsu', BCRYPT_COST);
 
 const CRUMB_MASUK = [{ label: 'Beranda', href: '/' }, { label: 'Masuk' }];
@@ -23,7 +21,6 @@ function tampilDaftar(res, error, status = 200) {
   return res.status(status).render('auth/register', { title: 'Daftar', crumbs: CRUMB_DAFTAR, error });
 }
 
-// Ganti ID sesi saat masuk (cegah session fixation), lalu simpan data ringkas pengguna.
 function mulaiSesi(req, user, bengkelTerverifikasi) {
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
@@ -38,12 +35,8 @@ async function hapusFile(daftar) {
   await Promise.all(daftar.filter(Boolean).map((f) => fs.unlink(f.path).catch(() => {})));
 }
 
-// ---------- Halaman ----------
-
 exports.formMasuk = (req, res) => tampilMasuk(res, null);
 exports.formDaftar = (req, res) => tampilDaftar(res, null);
-
-// ---------- Masuk ----------
 
 exports.masuk = async (req, res, next) => {
   try {
@@ -68,9 +61,6 @@ exports.masuk = async (req, res, next) => {
   }
 };
 
-// ---------- Daftar ----------
-
-// Menjalankan multer sambil menangkap galat unggahan supaya tampil sebagai pesan di form.
 exports.unggahDaftar = (req, res, next) => {
   uploadBengkel.fields([{ name: 'foto_bengkel', maxCount: 1 }, { name: 'qris', maxCount: 1 }])(req, res, (err) => {
     if (!err) return next();
@@ -98,7 +88,6 @@ exports.daftar = async (req, res, next) => {
     const telepon = String(b.telepon || '').trim();
     const peran = b.peran;
 
-    // Peran "admin" tidak boleh dibuat lewat formulir daftar.
     if (!['pengguna', 'bengkel'].includes(peran)) return gagal('Pilih daftar sebagai pelanggan atau bengkel.');
     if (nama.length < 2 || nama.length > 100) return gagal('Nama harus 2 sampai 100 karakter.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) return gagal('Format email tidak valid.');
@@ -121,12 +110,11 @@ exports.daftar = async (req, res, next) => {
         qrisPath: 'bengkel/' + qris.filename,
       };
     } else {
-      await hapusFile([foto, qris]); // pelanggan tidak perlu file
+      await hapusFile([foto, qris]);
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
 
-    // Akun dan data bengkel disimpan bersama: berhasil semua atau batal semua.
     const client = await pool.connect();
     let user;
     try {
@@ -149,8 +137,6 @@ exports.daftar = async (req, res, next) => {
     next(err);
   }
 };
-
-// ---------- Keluar ----------
 
 exports.keluar = (req, res, next) => {
   req.session.destroy((err) => {

@@ -1,0 +1,72 @@
+<section class="wrap grid items-start gap-8 py-8 lg:grid-cols-[1fr_420px] lg:gap-14 lg:py-12">
+  <div class="min-w-0">
+    <p class="eyebrow">Bengkel panggilan</p>
+    <h1 class="mt-3 font-display text-4xl font-semibold leading-tight lg:text-6xl">Montir datang<br><span class="text-aksi">Beres di tempat</span></h1>
+    <p class="mt-3 text-sm text-teks-sekunder">Chat, tawar harga, bayar QRIS. Semua dari satu layar.</p>
+
+    <form method="GET" action="/" class="mt-6 space-y-3" role="search">
+      <% if (kategori) { %><input type="hidden" name="kategori" value="<%= kategori %>"><% } %>
+      <div class="flex items-center gap-2">
+        <label for="lokasi" class="field-label !mb-0">Lokasi</label>
+        <select id="lokasi" name="lokasi" class="field-input !w-auto !py-2">
+          <% KECAMATAN.forEach((k) => { %>
+            <option value="<%= k %>" <%= k === lokasi ? 'selected' : '' %>>Malang · <%= k %></option>
+          <% }) %>
+        </select>
+      </div>
+      <label for="q" class="sr-only">Cari servis, bengkel, lokasi, atau jenis motor</label>
+      <input id="q" name="q" type="search" value="<%= q %>" maxlength="80" placeholder="Cari servis, bengkel, lokasi, atau jenis motor" class="field-input !py-3">
+      <button type="submit" class="btn-primary">Cari bengkel</button>
+    </form>
+
+    <%
+      const link = (kat) => {
+        const p = new URLSearchParams();
+        if (q) p.set('q', q);
+        if (lokasi !== KECAMATAN[0]) p.set('lokasi', lokasi);
+        if (kat) p.set('kategori', kat);
+        const s = p.toString();
+        return s ? '/?' + s : '/';
+      };
+    %>
+    <nav class="mt-4 flex flex-wrap gap-2" aria-label="Filter kategori layanan">
+      <a href="<%= link('') %>" class="chip <%= !kategori ? 'chip-aktif' : '' %>" <%- !kategori ? 'aria-current="true"' : '' %>>Semua</a>
+      <% KATEGORI.forEach((k) => { %>
+        <a href="<%= link(k) %>" class="chip <%= kategori === k ? 'chip-aktif' : '' %>" <%- kategori === k ? 'aria-current="true"' : '' %>>
+          <%= k %><% if (kategori === k) { %> <span aria-hidden="true">✕</span><span class="sr-only">(hapus filter)</span><% } %>
+        </a>
+      <% }) %>
+    </nav>
+
+    <h2 class="mt-8 font-display text-lg font-semibold">
+      <%= adaPencarian ? 'Bengkel yang berkaitan dengan pencarian Anda' : 'Bengkel terkenal di kota Anda' %>
+    </h2>
+    <% if (adaPencarian) { const adaCocok = bengkel.some((x) => x.cocokRiwayat); %>
+      <p class="mt-1 text-sm text-teks-sekunder" role="status">
+        <%= bengkel.length %> bengkel ditemukan<% if (q) { %> untuk “<%= q %>”<% } else if (kategori) { %> untuk “<%= kategori %>”<% } %> di <%= lokasi === KECAMATAN[0] ? 'Malang' : lokasi %><% if (q && adaCocok) { %> · cocok dengan riwayat motor yang dikerjakan<% } %>
+      </p>
+    <% } %>
+
+    <div class="mt-4 space-y-5">
+      <% bengkel.forEach((b) => { %>
+        <%- include('partials/kartu-bengkel', { b, cocok: Boolean(q) && b.cocokRiwayat }) %>
+      <% }) %>
+      <% if (!bengkel.length) { %>
+        <div class="card py-8 text-center">
+          <p class="font-display text-lg font-semibold">Belum ada bengkel yang cocok</p>
+          <p class="mx-auto mt-2 max-w-md text-sm text-teks-sekunder">Coba kata kunci lain, pilih semua kecamatan, atau hapus filter kategori.</p>
+          <a href="/" class="link-aksi mt-4 inline-block text-sm">Tampilkan semua bengkel</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <aside class="card lg:sticky lg:top-6" aria-labelledby="cara-kerja">
+    <p id="cara-kerja" class="eyebrow">Cara kerja</p>
+    <ol class="mt-3 space-y-3 text-sm">
+      <li><b>1. Pilih layanan</b><br><span class="text-teks-sekunder">Cari bengkel terverifikasi dan pilih dari katalog.</span></li>
+      <li><b>2. Ajukan pesanan</b><br><span class="text-teks-sekunder">Isi data motor dan alamat, bengkel datang ke lokasi.</span></li>
+      <li><b>3. Nego dan bayar</b><br><span class="text-teks-sekunder">Sepakati harga lalu bayar lewat QRIS bengkel.</span></li>
+    </ol>
+  </aside>
+</section>

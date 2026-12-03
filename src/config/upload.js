@@ -4,7 +4,6 @@ const multer = require('multer');
 
 const BOLEH = { 'image/jpeg': '.jpg', 'image/png': '.png' };
 
-// Nama file diacak. Nama asli dari pengguna tidak dipakai (cegah tabrakan dan nama berbahaya).
 const storage = multer.diskStorage({
   destination: path.join(__dirname, '..', '..', 'uploads', 'bengkel'),
   filename: (req, file, cb) => {
@@ -14,7 +13,7 @@ const storage = multer.diskStorage({
 
 const uploadBengkel = multer({
   storage,
-  limits: { fileSize: 2 * 1024 * 1024, files: 2 }, // 2 MB per file
+  limits: { fileSize: 2 * 1024 * 1024, files: 2 },
   fileFilter: (req, file, cb) => {
     if (BOLEH[file.mimetype]) return cb(null, true);
     cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', file.fieldname));

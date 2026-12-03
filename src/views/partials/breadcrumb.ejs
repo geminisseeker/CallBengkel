@@ -1,8 +1,7 @@
-<%# Terima array: [{ label: 'Beranda', href: '/' }, { label: 'Masuk' }]. Item terakhir = halaman ini. %>
 <nav aria-label="Jejak halaman" class="wrap pt-4 text-xs lg:text-[13px]">
   <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
     <% crumbs.forEach((c, i) => { const terakhir = i === crumbs.length - 1; %>
-      <li class="flex items-center gap-1.5">
+      <li class="flex items-center gap-2">
         <% if (!terakhir && c.href) { %>
           <a href="<%= c.href %>" class="text-aksi hover:underline"><%= c.label %></a>
         <% } else { %>

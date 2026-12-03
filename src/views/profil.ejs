@@ -1,0 +1,104 @@
+<%
+  const f = isian || {
+    nama: user.nama, telepon: user.telepon || '', alamatDefault: user.alamatDefault || '',
+    usaha: usaha ? { nama_usaha: usaha.nama_usaha, alamat: usaha.alamat, kota: usaha.kota,
+                     kecamatan: usaha.kecamatan || '', deskripsi: usaha.deskripsi } : null,
+  };
+%>
+<section class="wrap py-6 lg:py-8">
+  <p class="eyebrow">Akun</p>
+  <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl">Profil saya</h1>
+
+  <form method="POST" action="<%= bengkel ? '/bengkel/profil' : '/profil' %>" enctype="multipart/form-data"
+        class="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_420px] lg:gap-14">
+    <div class="min-w-0 space-y-4">
+      <% if (ok) { %><div role="status" class="rounded-lg bg-surface-2 px-3 py-3 text-sm font-semibold text-aksi">Perubahan tersimpan</div><% } %>
+      <% if (error) { %><div role="alert" class="rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div><% } %>
+
+      <div class="flex items-center gap-3">
+        <span class="grid h-14 w-14 place-items-center rounded-lg bg-surface-2 font-display text-xl font-semibold text-aksi" aria-hidden="true"><%= user.nama.charAt(0).toUpperCase() %></span>
+        <div>
+          <p class="font-display text-lg font-semibold"><%= user.nama %></p>
+          <p class="text-xs text-teks-sekunder"><%= bengkel ? 'Bengkel · ' + (usaha.status_validasi === 'terverifikasi' ? 'Terverifikasi' : 'Menunggu validasi') : 'Pelanggan' %> · <%= user.email %></p>
+        </div>
+      </div>
+
+      <div>
+        <label for="nama" class="field-label">Nama</label>
+        <input id="nama" name="nama" required maxlength="100" value="<%= f.nama %>" autocomplete="name" class="field-input">
+      </div>
+      <div>
+        <label for="telepon" class="field-label">Telepon (opsional)</label>
+        <input id="telepon" name="telepon" type="tel" maxlength="20" value="<%= f.telepon %>" placeholder="0812 3456 7890" autocomplete="tel" class="field-input">
+      </div>
+      <div>
+        <label for="password" class="field-label">Kata sandi baru</label>
+        <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" class="field-input">
+      </div>
+
+      <% if (!bengkel) { %>
+        <div>
+          <label for="alamat_default" class="field-label">Alamat default</label>
+          <textarea id="alamat_default" name="alamat_default" rows="3" maxlength="200" placeholder="Dipakai otomatis saat memanggil montir" class="field-input"><%= f.alamatDefault %></textarea>
+        </div>
+      <% } else { %>
+        <hr class="border-garis">
+        <p class="field-label">Profil usaha</p>
+        <div>
+          <label for="nama_usaha" class="field-label">Nama usaha</label>
+          <input id="nama_usaha" name="nama_usaha" required maxlength="120" value="<%= f.usaha.nama_usaha %>" class="field-input">
+        </div>
+        <div>
+          <label for="alamat" class="field-label">Alamat</label>
+          <input id="alamat" name="alamat" required maxlength="200" value="<%= f.usaha.alamat %>" class="field-input">
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="kota" class="field-label">Kota</label>
+            <input id="kota" name="kota" required maxlength="80" value="<%= f.usaha.kota %>" class="field-input">
+          </div>
+          <div>
+            <label for="kecamatan" class="field-label">Kecamatan</label>
+            <select id="kecamatan" name="kecamatan" class="field-input">
+              <option value="">Belum dipilih</option>
+              <% KECAMATAN.slice(1).forEach((k) => { %><option <%= f.usaha.kecamatan === k ? 'selected' : '' %>><%= k %></option><% }) %>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="deskripsi" class="field-label">Deskripsi bengkel</label>
+          <textarea id="deskripsi" name="deskripsi" rows="3" required class="field-input"><%= f.usaha.deskripsi %></textarea>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="dropzone bg-surface-2">
+            <% if (usaha.foto_path) { %><img src="/uploads/<%= usaha.foto_path %>" alt="Foto bengkel saat ini" class="mb-2 h-20 w-full rounded object-cover"><% } %>
+            <span class="text-xs font-semibold">Foto bengkel</span>
+            <span class="text-xs text-teks-sekunder" data-nama-berkas>Ganti berkas (JPG/PNG, maks. 2 MB)</span>
+            <input type="file" name="foto" accept="image/jpeg,image/png" class="sr-only" data-berkas>
+          </label>
+          <label class="dropzone bg-surface-2">
+            <% if (usaha.qris_path) { %><img src="/uploads/<%= usaha.qris_path %>" alt="QRIS saat ini" class="mb-2 h-20 w-full rounded object-contain"><% } %>
+            <span class="text-xs font-semibold">QRIS pembayaran</span>
+            <span class="text-xs text-teks-sekunder" data-nama-berkas>Ganti berkas (JPG/PNG, maks. 2 MB)</span>
+            <input type="file" name="qris" accept="image/jpeg,image/png" class="sr-only" data-berkas>
+          </label>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="space-y-3 lg:sticky lg:top-6">
+      <button type="submit" class="btn-primary">Simpan perubahan</button>
+      <button type="submit" formaction="/keluar" formmethod="POST" formenctype="application/x-www-form-urlencoded" formnovalidate class="btn-garis w-full justify-center py-3">Keluar</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll('[data-berkas]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const label = el.closest('label').querySelector('[data-nama-berkas]');
+      if (el.files[0]) label.textContent = el.files[0].name;
+    });
+  });
+</script>

@@ -1,0 +1,33 @@
+<article class="card overflow-hidden p-0">
+  <a href="/bengkel/<%= b.id %>" class="block">
+    <div class="relative h-24 overflow-hidden bg-gradient-to-br from-surface-2 to-garis sm:h-28">
+      <% if (b.fotoPath) { %><img src="/uploads/<%= b.fotoPath %>" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy"><% } %>
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface to-transparent px-4 pb-3 pt-8">
+        <h3 class="font-display text-lg font-semibold"><%= b.nama %></h3>
+        <p class="text-xs text-teks-sekunder"><%= b.jumlahUlasan ? '★ ' + b.rating.toString().replace('.', ',') + ' bintang' : 'Belum ada ulasan' %> · <%= b.kecamatan || 'Malang' %> · <span class="font-semibold text-aksi">Terverifikasi</span></p>
+      </div>
+    </div>
+  </a>
+  <div class="px-4 pb-4 pt-3">
+    <% if (cocok) { %>
+      <p class="mb-2 inline-block rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold text-aksi">✓ Bengkel ini pernah menangani motor yang kamu cari</p>
+    <% } %>
+    <p class="text-sm text-teks-sekunder"><%= b.deskripsi %></p>
+
+    <p class="field-label mt-3">Kelas cc yang ditangani</p>
+    <ul class="flex flex-wrap gap-2">
+      <% b.kelasCc.forEach((c) => { %><li class="rounded-lg border border-garis bg-surface-2 px-2 py-1 text-xs"><%= c %></li><% }) %>
+    </ul>
+
+    <p class="field-label mt-3">Katalog servis · harga mulai dari</p>
+    <ul class="divide-y divide-garis text-sm">
+      <% b.layanan.forEach((l) => { %>
+        <li class="flex items-baseline justify-between gap-3 py-2">
+          <span><%= l.nama %></span>
+          <span class="shrink-0 text-xs text-teks-sekunder">mulai dari <b class="text-sm text-aksi font-mono tabular-nums"><%= rupiah(l.harga) %></b></span>
+        </li>
+      <% }) %>
+    </ul>
+    <a href="/bengkel/<%= b.id %>" class="link-aksi mt-3 inline-block text-sm">Lihat bengkel →</a>
+  </div>
+</article>

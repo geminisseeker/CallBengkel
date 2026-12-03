@@ -3,11 +3,11 @@
 
   <div class="card">
     <p class="eyebrow">Masuk</p>
-    <h1 class="mt-2 font-display text-2xl font-bold">Masuk ke CallBengkel</h1>
+    <h1 class="mt-2 font-display text-2xl font-semibold">Masuk ke CallBengkel</h1>
     <p class="mt-2 text-sm text-teks-sekunder">Pelanggan, bengkel, dan admin masuk dari sini. Halaman setelah masuk menyesuaikan peran kamu.</p>
 
     <% if (error) { %>
-      <div role="alert" class="mt-4 rounded-lg bg-ditolak-bg px-3 py-2.5 text-sm text-ditolak-fg"><%= error %></div>
+      <div role="alert" class="mt-4 rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div>
     <% } %>
 
     <form method="POST" action="/masuk" class="mt-5 space-y-4">

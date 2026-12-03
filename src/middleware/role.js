@@ -1,4 +1,3 @@
-// Batasi halaman untuk peran tertentu. Contoh: router.get('/x', requireRole('admin'), handler)
 function requireRole(...peran) {
   return (req, res, next) => {
     const user = req.session.user;
