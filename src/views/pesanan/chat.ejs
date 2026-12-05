@@ -1,0 +1,20 @@
+<section class="wrap py-6 lg:py-8">
+  <p class="eyebrow">Pesanan <%= p.kode %></p>
+  <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl">Chat pesanan</h1>
+  <p class="mt-2 text-sm text-teks-sekunder"><%= pihak === 'bengkel' ? p.pelanggan : p.bengkel %> · <%= p.layanan %> · <%= labelStatus[p.status] %></p>
+
+  <div id="chat" class="mt-6 flex h-[60vh] max-w-3xl flex-col rounded-xl border border-garis bg-surface"
+       data-url="/chat/<%= p.id %>/pesan" data-tutup="<%= tutup %>">
+    <ol id="daftar-pesan" class="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-label="Pesan"></ol>
+    <p id="kosong" class="px-4 pb-4 text-center text-sm text-teks-sekunder" hidden>Belum ada pesan. Tanyakan detail motor atau lokasi di sini.</p>
+    <form id="form-chat" class="flex gap-2 border-t border-garis p-3">
+      <label for="isi" class="sr-only">Tulis pesan</label>
+      <input id="isi" name="isi" maxlength="500" autocomplete="off" placeholder="<%= tutup ? 'Chat sudah ditutup' : 'Tulis pesan' %>" class="field-input" <%= tutup ? 'disabled' : '' %>>
+      <button type="submit" class="btn-primary !w-auto shrink-0 px-5" <%= tutup ? 'disabled' : '' %>>Kirim</button>
+    </form>
+  </div>
+  <p id="galat-chat" role="alert" class="mt-2 text-sm text-ditolak-fg" hidden></p>
+  <a href="<%= dasar %><%= p.id %>" class="link-aksi mt-4 inline-block text-sm">Kembali ke pesanan</a>
+</section>
+
+<script src="/js/chat.js" defer></script>

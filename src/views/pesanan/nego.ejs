@@ -1,0 +1,90 @@
+<%
+  const lawan = pihak === 'bengkel' ? 'pelanggan' : 'bengkel';
+  const label = (x) => (x === pihak ? 'Kamu' : pihak === 'bengkel' ? 'Pelanggan' : 'Bengkel');
+  const giliranku = k.giliran === pihak;
+  const batasAtas = k.hargaBengkel;
+  const batasBawah = pihak === 'bengkel' ? (k.hargaPengguna ?? k.batasBawah) : Math.max(k.hargaPengguna ?? 0, k.batasBawah);
+  const urlDasar = dasar + p.id + '/nego';
+%>
+<section class="wrap grid items-start gap-8 py-6 lg:grid-cols-[1fr_420px] lg:gap-14 lg:py-8">
+  <div class="min-w-0">
+    <p class="eyebrow">Pesanan <%= p.kode %></p>
+    <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl">Negosiasi harga</h1>
+    <p class="mt-2 text-sm text-teks-sekunder">Maksimal <%= MAKS_TAWARAN %> tawaran per pihak, turun paling banyak 25% dari harga awal.</p>
+
+    <h2 class="eyebrow mt-8">Rincian biaya</h2>
+    <ul class="mt-2 divide-y divide-garis rounded-xl border border-garis bg-surface">
+      <% item.forEach((i) => { %>
+        <li class="flex items-start justify-between gap-4 p-4">
+          <div class="min-w-0"><p class="text-sm font-semibold"><%= i.nama %></p><p class="text-xs text-teks-sekunder"><%= i.kelasCc %></p></div>
+          <p class="shrink-0 font-mono text-sm tabular-nums"><%= rupiah(i.harga) %></p>
+        </li>
+      <% }) %>
+      <% rincian.forEach((r) => { %>
+        <li class="flex items-start justify-between gap-4 p-4">
+          <div class="min-w-0"><p class="text-sm font-semibold"><%= r.nama %></p><p class="text-xs text-teks-sekunder">Part atau biaya tambahan</p></div>
+          <p class="shrink-0 font-mono text-sm tabular-nums"><%= rupiah(r.harga) %></p>
+        </li>
+      <% }) %>
+      <li class="flex items-center justify-between gap-4 p-4">
+        <p class="text-sm font-semibold">Harga awal dari bengkel</p>
+        <p class="font-display text-xl font-semibold text-aksi font-mono tabular-nums"><%= rupiah(p.hargaSementara) %></p>
+      </li>
+    </ul>
+
+    <h2 class="eyebrow mt-8">Riwayat tawaran</h2>
+    <ol class="mt-2 space-y-2">
+      <% tawaran.forEach((t) => { %>
+        <li class="flex items-center justify-between gap-4 rounded-lg border border-garis bg-surface px-4 py-3 text-sm <%= t.pihak === pihak ? 'border-aksi' : '' %>">
+          <div class="min-w-0">
+            <p class="font-semibold"><%= label(t.pihak) %></p>
+            <p class="text-xs text-teks-sekunder"><%= tanggal(t.dibuat) %></p>
+          </div>
+          <p class="shrink-0 font-mono font-semibold tabular-nums"><%= rupiah(t.nominal) %></p>
+        </li>
+      <% }) %>
+      <% if (!tawaran.length) { %>
+        <li class="card py-6 text-center text-sm text-teks-sekunder">Belum ada tawaran.</li>
+      <% } %>
+    </ol>
+  </div>
+
+  <aside class="space-y-4 lg:sticky lg:top-6">
+    <% if (error) { %><div role="alert" class="rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div><% } %>
+
+    <div class="card space-y-1">
+      <div class="flex items-center justify-between gap-4"><p class="text-xs font-semibold text-teks-sekunder">Harga bengkel saat ini</p><p class="font-mono text-sm font-semibold tabular-nums"><%= rupiah(k.hargaBengkel) %></p></div>
+      <div class="flex items-center justify-between gap-4"><p class="text-xs font-semibold text-teks-sekunder">Tawaran pelanggan</p><p class="font-mono text-sm font-semibold tabular-nums"><%= k.hargaPengguna === null ? '-' : rupiah(k.hargaPengguna) %></p></div>
+      <div class="flex items-center justify-between gap-4"><p class="text-xs font-semibold text-teks-sekunder">Sisa tawaranmu</p><p class="text-sm font-semibold"><%= k.sisa[pihak] %> dari <%= MAKS_TAWARAN %></p></div>
+    </div>
+
+    <% if (giliranku) { %>
+      <form method="POST" action="<%= urlDasar %>" class="card space-y-3">
+        <p class="eyebrow">Giliranmu menawar</p>
+        <div>
+          <label for="nominal" class="field-label">Tawaran (Rp)</label>
+          <input id="nominal" name="nominal" type="number" inputmode="numeric" min="<%= batasBawah %>" max="<%= batasAtas %>" step="1" required class="field-input">
+          <p class="mt-2 text-xs text-teks-sekunder">Antara <%= rupiah(batasBawah) %> dan <%= rupiah(batasAtas) %>.</p>
+        </div>
+        <button type="submit" class="btn-primary">Kirim tawaran</button>
+      </form>
+      <% if (k.hargaDisetujui !== null) { %>
+        <form method="POST" action="<%= urlDasar %>/setuju" class="card space-y-3" data-konfirmasi="Setuju dengan harga <%= rupiah(k.hargaDisetujui) %>?">
+          <p class="text-sm text-teks-sekunder">Atau setujui harga dari <%= lawan %> dan lanjut ke pembayaran.</p>
+          <button type="submit" class="btn-garis w-full">Setuju <%= rupiah(k.hargaDisetujui) %></button>
+        </form>
+      <% } %>
+    <% } else { %>
+      <div class="card text-sm text-teks-sekunder">Menunggu tawaran dari <%= lawan %>. Muat ulang halaman untuk melihat tawaran baru.</div>
+    <% } %>
+
+    <p class="px-1 text-xs text-teks-sekunder">Kalau semua jatah tawaran habis tanpa sepakat, harga akhir diambil dari titik tengah tawaran terakhir kedua pihak.</p>
+    <a href="/chat/<%= p.id %>" class="btn-garis w-full">Buka chat pesanan</a>
+  </aside>
+</section>
+
+<script>
+  document.querySelectorAll('form[data-konfirmasi]').forEach((f) => {
+    f.addEventListener('submit', (e) => { if (!window.confirm(f.dataset.konfirmasi)) e.preventDefault(); });
+  });
+</script>

@@ -9,6 +9,7 @@ function requireGuest(req, res, next) {
 }
 
 function halamanSetelahMasuk(user) {
+  if (user.role === 'admin') return '/admin/validasi';
   if (user.role === 'bengkel' && !user.bengkelTerverifikasi) return '/bengkel/status';
   return '/';
 }

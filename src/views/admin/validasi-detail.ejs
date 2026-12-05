@@ -1,0 +1,58 @@
+<section class="wrap grid items-start gap-8 py-6 lg:grid-cols-[1fr_420px] lg:gap-14 lg:py-8">
+  <div class="min-w-0">
+    <p class="eyebrow">Validasi bengkel</p>
+    <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl"><%= b.nama %></h1>
+    <p class="mt-2 text-sm text-teks-sekunder">Dikirim <%= tanggal(b.dikirim) %></p>
+
+    <h2 class="eyebrow mt-6">Data bengkel</h2>
+    <dl class="mt-2 space-y-2 text-sm">
+      <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Pemilik</dt><dd class="text-right"><%= b.pemilik %></dd></div>
+      <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Email</dt><dd class="text-right"><%= b.email %></dd></div>
+      <% if (b.telepon) { %><div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Telepon</dt><dd class="text-right"><%= b.telepon %></dd></div><% } %>
+      <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Alamat</dt><dd class="text-right"><%= b.alamat %>, <%= b.kecamatan ? b.kecamatan + ', ' : '' %>Kota <%= b.kota %></dd></div>
+    </dl>
+
+    <h2 class="eyebrow mt-6">Deskripsi</h2>
+    <p class="mt-2 text-sm"><%= b.deskripsi %></p>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <figure>
+        <figcaption class="field-label">Foto bengkel</figcaption>
+        <% if (b.fotoPath) { %><img src="/uploads/<%= b.fotoPath %>" alt="Foto <%= b.nama %>" class="aspect-video w-full rounded-lg border border-garis object-cover"><% } else { %><p class="text-sm text-teks-sekunder">Tidak ada foto</p><% } %>
+      </figure>
+      <figure>
+        <figcaption class="field-label">QRIS pembayaran</figcaption>
+        <% if (b.qrisPath) { %><img src="/uploads/<%= b.qrisPath %>" alt="QRIS <%= b.nama %>" class="aspect-video w-full rounded-lg border border-garis bg-surface object-contain"><% } else { %><p class="text-sm text-teks-sekunder">Tidak ada QRIS</p><% } %>
+      </figure>
+    </div>
+  </div>
+
+  <aside class="space-y-4 lg:sticky lg:top-6">
+    <% if (error) { %><div role="alert" class="rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div><% } %>
+    <% if (b.status === 'menunggu') { %>
+      <form method="POST" action="/admin/validasi/<%= b.id %>/setujui" data-konfirmasi="Setujui bengkel <%= b.nama %>?">
+        <button type="submit" class="btn-primary">Setujui bengkel</button>
+      </form>
+      <form method="POST" action="/admin/validasi/<%= b.id %>/tolak" class="card space-y-3">
+        <p class="eyebrow">Tolak pendaftaran</p>
+        <div>
+          <label for="catatan" class="field-label">Alasan penolakan</label>
+          <textarea id="catatan" name="catatan" rows="3" maxlength="500" required placeholder="Contoh: Foto tempat usaha kurang jelas" class="field-input"></textarea>
+        </div>
+        <button type="submit" class="btn-garis w-full">Tolak</button>
+      </form>
+    <% } else { %>
+      <div class="card text-sm">
+        <p class="eyebrow"><%= b.status === 'ditolak' ? 'Ditolak' : 'Terverifikasi' %></p>
+        <% if (b.catatan) { %><p class="mt-2 text-teks-sekunder"><%= b.catatan %></p><% } %>
+      </div>
+    <% } %>
+    <a href="/admin/validasi" class="block text-sm link-aksi">Kembali ke daftar</a>
+  </aside>
+</section>
+
+<script>
+  document.querySelectorAll('form[data-konfirmasi]').forEach((f) => {
+    f.addEventListener('submit', (e) => { if (!window.confirm(f.dataset.konfirmasi)) e.preventDefault(); });
+  });
+</script>

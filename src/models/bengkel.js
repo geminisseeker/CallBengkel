@@ -104,4 +104,37 @@ async function ubahProfil(userId, { namaUsaha, alamat, kota, kecamatan, deskrips
   return rows[0] || null;
 }
 
-module.exports = { buat, cariByUserId, cari, detailPublik, layananPublik, ulasanPublik, ubahProfil };
+async function daftarValidasi(status) {
+  const { rows } = await pool.query(
+    `SELECT b.id, b.nama_usaha AS nama, b.alamat, b.kota, b.created_at AS dikirim, u.nama AS pemilik, u.email
+     FROM bengkel b JOIN users u ON u.id = b.user_id
+     WHERE b.status_validasi = $1
+     ORDER BY b.created_at`,
+    [status]
+  );
+  return rows;
+}
+
+async function detailAdmin(id) {
+  const { rows } = await pool.query(
+    `SELECT b.id, b.nama_usaha AS nama, b.alamat, b.kota, b.kecamatan, b.deskripsi,
+            b.foto_path AS "fotoPath", b.qris_path AS "qrisPath",
+            b.status_validasi AS status, b.catatan_penolakan AS catatan, b.created_at AS dikirim,
+            u.nama AS pemilik, u.email, u.telepon
+     FROM bengkel b JOIN users u ON u.id = b.user_id
+     WHERE b.id = $1`,
+    [id]
+  );
+  return rows[0] || null;
+}
+
+async function tinjau(id, status, catatan) {
+  const { rowCount } = await pool.query(
+    `UPDATE bengkel SET status_validasi = $2, catatan_penolakan = $3, ditinjau_at = now()
+     WHERE id = $1 AND status_validasi = 'menunggu'`,
+    [id, status, catatan || null]
+  );
+  return rowCount > 0;
+}
+
+module.exports = { buat, cariByUserId, cari, detailPublik, layananPublik, ulasanPublik, ubahProfil, daftarValidasi, detailAdmin, tinjau };

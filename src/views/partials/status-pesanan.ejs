@@ -1,0 +1,2 @@
+<% const buruk = ['ditolak', 'dibatalkan'].includes(status); %>
+<span class="inline-block rounded px-2 py-1 text-xs font-semibold <%= buruk ? 'bg-ditolak-bg text-ditolak-fg' : 'bg-surface-2 text-aksi' %>"><%= labelStatus[status] %></span>

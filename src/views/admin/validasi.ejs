@@ -1,0 +1,26 @@
+<section class="wrap py-6 lg:py-8">
+  <p class="eyebrow">Admin</p>
+  <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl">Validasi bengkel</h1>
+
+  <nav class="mt-6 flex gap-2" aria-label="Filter status">
+    <a href="/admin/validasi" class="chip <%= status === 'menunggu' ? 'chip-aktif' : '' %>">Menunggu</a>
+    <a href="/admin/validasi?status=ditolak" class="chip <%= status === 'ditolak' ? 'chip-aktif' : '' %>">Ditolak</a>
+  </nav>
+
+  <ul class="mt-5 grid gap-3 lg:grid-cols-2">
+    <% bengkel.forEach((b) => { %>
+      <li>
+        <a href="/admin/validasi/<%= b.id %>" class="card block !p-4 transition hover:bg-surface-2">
+          <p class="font-display text-base font-semibold"><%= b.nama %></p>
+          <p class="mt-1 text-sm text-teks-sekunder"><%= b.alamat %>, <%= b.kota %></p>
+          <p class="mt-1 text-xs text-teks-sekunder"><%= b.pemilik %> · <%= b.email %> · dikirim <%= tanggal(b.dikirim) %></p>
+        </a>
+      </li>
+    <% }) %>
+    <% if (!bengkel.length) { %>
+      <li class="card py-10 text-center text-sm text-teks-sekunder lg:col-span-2">
+        <%= status === 'menunggu' ? 'Tidak ada bengkel yang menunggu validasi.' : 'Belum ada bengkel yang ditolak.' %>
+      </li>
+    <% } %>
+  </ul>
+</section>

@@ -60,6 +60,17 @@ JOIN users pg ON pg.email = p.email
 JOIN bengkel b ON b.nama_usaha = 'Bengkel Maju Jaya'
 JOIN layanan l ON l.bengkel_id = b.id AND l.nama = p.layanan AND l.kelas_cc = '110 - 175 cc';
 
+INSERT INTO pesanan_item (pesanan_id, layanan_id, nama, kelas_cc, harga)
+SELECT p.id, l.id, l.nama, l.kelas_cc, l.harga
+FROM pesanan p
+JOIN layanan l ON l.id = p.layanan_id;
+
+UPDATE pesanan p
+SET harga_sementara = t.total,
+    harga_akhir = CASE WHEN p.status = 'selesai' THEN t.total END
+FROM (SELECT pesanan_id, SUM(harga)::int AS total FROM pesanan_item GROUP BY pesanan_id) t
+WHERE t.pesanan_id = p.id;
+
 INSERT INTO ulasan (pesanan_id, rating, komentar)
 SELECT p.id, v.rating, v.komentar
 FROM (VALUES

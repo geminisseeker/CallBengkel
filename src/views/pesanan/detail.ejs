@@ -1,0 +1,177 @@
+<%
+  const langkah = ['diajukan', 'diterima', 'dikerjakan', 'nego', 'bayar', 'selesai'];
+  const buruk = ['ditolak', 'dibatalkan'].includes(p.status);
+  const posisi = Math.max(langkah.indexOf(p.status), 0);
+  const harga = p.hargaAkhir ?? p.hargaSementara;
+  const aksiUrl = '/bengkel/pesanan/' + p.id + '/status';
+%>
+<section class="wrap grid items-start gap-8 py-6 lg:grid-cols-[1fr_420px] lg:gap-14 lg:py-8">
+  <div class="min-w-0">
+    <p class="eyebrow">Pesanan</p>
+    <div class="mt-2 flex flex-wrap items-center gap-3">
+      <h1 class="font-display text-3xl font-semibold lg:text-5xl"><%= p.kode %></h1>
+      <%- include('../partials/status-pesanan', { status: p.status }) %>
+    </div>
+    <p class="mt-2 text-sm text-teks-sekunder">Diajukan <%= tanggal(p.dibuat) %></p>
+
+    <% if (buruk) { %>
+      <div role="status" class="mt-6 rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg">
+        <%= p.status === 'ditolak' ? 'Bengkel tidak bisa menerima pesanan ini.' : 'Pesanan ini dibatalkan.' %>
+      </div>
+    <% } else { %>
+      <ol class="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Tahap pesanan">
+        <% langkah.forEach((s, i) => { %>
+          <li class="border-t-2 pt-2 text-xs font-semibold <%= i <= posisi ? 'border-aksi text-aksi' : 'border-garis text-teks-sekunder' %>"
+              <%- i === posisi ? 'aria-current="step"' : '' %>><%= labelStatus[s] %></li>
+        <% }) %>
+      </ol>
+    <% } %>
+
+    <h2 class="eyebrow mt-8">Layanan</h2>
+    <ul class="mt-2 divide-y divide-garis rounded-xl border border-garis bg-surface">
+      <% item.forEach((i) => { %>
+        <li class="flex items-start justify-between gap-4 p-4">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold"><%= i.nama %></p>
+            <p class="text-xs text-teks-sekunder"><%= i.kelasCc %></p>
+          </div>
+          <p class="shrink-0 font-mono text-sm tabular-nums"><%= rupiah(i.harga) %></p>
+        </li>
+      <% }) %>
+      <% rincian.forEach((r) => { %>
+        <li class="flex items-start justify-between gap-4 p-4">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold"><%= r.nama %></p>
+            <p class="text-xs text-teks-sekunder">Rincian biaya</p>
+          </div>
+          <p class="shrink-0 font-mono text-sm tabular-nums"><%= rupiah(r.harga) %></p>
+        </li>
+      <% }) %>
+      <li class="flex items-center justify-between gap-4 p-4">
+        <p class="text-sm font-semibold"><%= p.hargaAkhir != null ? 'Total' : 'Perkiraan total' %></p>
+        <p class="font-display text-xl font-semibold text-aksi font-mono tabular-nums"><%= rupiah(harga) %></p>
+      </li>
+    </ul>
+
+    <h2 class="eyebrow mt-8">Detail</h2>
+    <dl class="mt-2 space-y-2 text-sm">
+      <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Motor</dt><dd class="text-right"><%= p.motor %></dd></div>
+      <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Alamat penjemputan</dt><dd class="text-right"><%= p.alamat %></dd></div>
+      <% if (untukBengkel) { %>
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Pelanggan</dt><dd class="text-right"><%= p.pelanggan %></dd></div>
+        <% if (p.teleponPelanggan) { %><div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Telepon</dt><dd class="text-right"><%= p.teleponPelanggan %></dd></div><% } %>
+      <% } else { %>
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Bengkel</dt><dd class="text-right"><a href="/bengkel/<%= p.bengkelId %>" class="link-aksi"><%= p.bengkel %></a></dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Alamat bengkel</dt><dd class="text-right"><%= p.alamatBengkel %>, <%= p.kotaBengkel %></dd></div>
+        <% if (p.teleponBengkel) { %><div class="flex justify-between gap-4"><dt class="text-teks-sekunder">Telepon</dt><dd class="text-right"><%= p.teleponBengkel %></dd></div><% } %>
+      <% } %>
+    </dl>
+  </div>
+
+  <aside class="space-y-4 lg:sticky lg:top-6">
+    <a href="/chat/<%= p.id %>" class="btn-garis w-full">Buka chat pesanan</a>
+    <% if (error) { %><div role="alert" class="rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div><% } %>
+
+    <% if (untukBengkel) { %>
+      <% if (p.status === 'diajukan') { %>
+        <div class="card space-y-3">
+          <p class="eyebrow">Pesanan baru</p>
+          <p class="text-sm text-teks-sekunder">Terima kalau montirmu bisa datang ke alamat ini.</p>
+          <form method="POST" action="<%= aksiUrl %>"><input type="hidden" name="aksi" value="terima"><button type="submit" class="btn-primary">Terima pesanan</button></form>
+          <form method="POST" action="<%= aksiUrl %>" data-konfirmasi="Tolak pesanan <%= p.kode %>?"><input type="hidden" name="aksi" value="tolak"><button type="submit" class="btn-garis w-full">Tolak</button></form>
+        </div>
+      <% } else if (p.status === 'diterima') { %>
+        <div class="card space-y-3">
+          <p class="eyebrow">Pesanan diterima</p>
+          <p class="text-sm text-teks-sekunder">Mulai kerjakan setelah montir sampai di lokasi.</p>
+          <form method="POST" action="<%= aksiUrl %>"><input type="hidden" name="aksi" value="mulai"><button type="submit" class="btn-primary">Mulai dikerjakan</button></form>
+        </div>
+      <% } else if (p.status === 'dikerjakan') { %>
+        <form method="POST" action="/bengkel/pesanan/<%= p.id %>/rincian" class="card space-y-3" data-konfirmasi="Kirim rincian biaya ke pelanggan? Negosiasi harga akan dimulai.">
+          <p class="eyebrow">Rincian biaya</p>
+          <p class="text-sm text-teks-sekunder">Tambahkan part atau biaya lain yang dipasang. Harga layanan dari katalog sudah dihitung.</p>
+          <div id="baris-rincian" class="space-y-3">
+            <% for (let i = 0; i < 3; i++) { %>
+              <div class="grid grid-cols-[1fr_120px] gap-2">
+                <input name="nama" maxlength="100" placeholder="Nama part atau biaya" aria-label="Nama part atau biaya" class="field-input">
+                <input name="harga" type="number" inputmode="numeric" min="0" step="1000" placeholder="Harga" aria-label="Harga" class="field-input">
+              </div>
+            <% } %>
+          </div>
+          <button type="button" id="tambah-baris" class="btn-garis w-full">Tambah baris</button>
+          <button type="submit" class="btn-primary">Kirim rincian dan mulai nego</button>
+        </form>
+      <% } else if (p.status === 'nego') { %>
+        <div class="card space-y-3">
+          <p class="eyebrow">Negosiasi harga</p>
+          <p class="text-sm text-teks-sekunder">Pelanggan dan bengkel saling menawar sampai sepakat.</p>
+          <a href="/bengkel/pesanan/<%= p.id %>/nego" class="btn-primary">Buka negosiasi</a>
+        </div>
+      <% } else { %>
+        <% if (['bayar', 'selesai'].includes(p.status)) { %>
+          <div class="card space-y-3">
+            <p class="eyebrow"><%= p.status === 'bayar' ? 'Menunggu pembayaran' : 'Pesanan selesai' %></p>
+            <a href="/bengkel/pesanan/<%= p.id %>/nota" class="btn-primary">Lihat nota</a>
+          </div>
+        <% } else { %>
+          <div class="card text-sm text-teks-sekunder">Tidak ada tindakan untuk pesanan ini.</div>
+        <% } %>
+      <% } %>
+      <% if (p.rating) { %>
+        <div class="card">
+          <p class="eyebrow">Ulasan pelanggan</p>
+          <p class="mt-2 text-sm"><span class="text-[#f5a623]" aria-label="<%= p.rating %> dari 5 bintang"><%= '★'.repeat(p.rating) %><span class="text-garis-input"><%= '★'.repeat(5 - p.rating) %></span></span></p>
+          <% if (p.komentar) { %><p class="mt-1 text-sm text-teks-sekunder"><%= p.komentar %></p><% } %>
+        </div>
+      <% } %>
+    <% } else { %>
+      <% if (p.status === 'selesai') { %>
+        <% if (p.rating) { %>
+          <div class="card">
+            <p class="eyebrow">Ulasanmu</p>
+            <p class="mt-2 text-sm"><span class="text-[#f5a623]" aria-label="<%= p.rating %> dari 5 bintang"><%= '★'.repeat(p.rating) %><span class="text-garis-input"><%= '★'.repeat(5 - p.rating) %></span></span></p>
+            <% if (p.komentar) { %><p class="mt-1 text-sm text-teks-sekunder"><%= p.komentar %></p><% } %>
+          </div>
+        <% } else { %>
+          <div class="card space-y-3">
+            <p class="eyebrow">Pesanan selesai</p>
+            <p class="text-sm text-teks-sekunder">Bagikan pengalamanmu supaya pelanggan lain tahu kualitas bengkel ini.</p>
+            <a href="/pesanan/<%= p.id %>/ulasan" class="btn-primary">Beri ulasan</a>
+          </div>
+        <% } %>
+      <% } %>
+      <% if (p.status === 'selesai') { %><a href="/pesanan/<%= p.id %>/nota" class="btn-garis w-full">Lihat nota</a><% } %>
+      <% if (['diajukan', 'diterima'].includes(p.status)) { %>
+        <form method="POST" action="/pesanan/<%= p.id %>/batal" class="card space-y-3" data-konfirmasi="Batalkan pesanan <%= p.kode %>?">
+          <p class="text-sm text-teks-sekunder">Pesanan masih bisa dibatalkan sebelum montir mulai mengerjakan.</p>
+          <button type="submit" class="btn-garis w-full">Batalkan pesanan</button>
+        </form>
+      <% } %>
+      <% if (p.status === 'dikerjakan') { %>
+        <div class="card text-sm text-teks-sekunder">Montir sedang mengerjakan motormu. Rincian biaya akan dikirim setelah selesai.</div>
+      <% } %>
+      <% if (p.status === 'nego') { %>
+        <div class="card space-y-3">
+          <p class="eyebrow">Negosiasi harga</p>
+          <p class="text-sm text-teks-sekunder">Bengkel sudah mengirim rincian biaya. Tawar atau setujui harganya.</p>
+          <a href="/pesanan/<%= p.id %>/nego" class="btn-primary">Buka negosiasi</a>
+        </div>
+      <% } %>
+      <% if (p.status === 'bayar') { %>
+        <div class="card space-y-3">
+          <p class="eyebrow">Harga sudah sepakat</p>
+          <p class="text-sm text-teks-sekunder">Bayar lewat QRIS bengkel lalu kirim bukti bayar.</p>
+          <a href="/pesanan/<%= p.id %>/nota" class="btn-primary">Lihat nota dan bayar</a>
+        </div>
+      <% } %>
+    <% } %>
+  </aside>
+</section>
+
+<script>
+  document.querySelectorAll('form[data-konfirmasi]').forEach((f) => {
+    f.addEventListener('submit', (e) => { if (!window.confirm(f.dataset.konfirmasi)) e.preventDefault(); });
+  });
+</script>
+
+<script src="/js/rincian.js" defer></script>

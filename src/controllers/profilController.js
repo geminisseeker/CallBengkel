@@ -1,37 +1,14 @@
-const fs = require('fs/promises');
-const path = require('path');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const pool = require('../config/db');
 const { uploadBengkel } = require('../config/upload');
 const { KECAMATAN } = require('../config/konstanta');
+const { isiGambarValid } = require('../utils/gambar');
 const User = require('../models/user');
 const Bengkel = require('../models/bengkel');
+const Berkas = require('../models/berkas');
 
 const BCRYPT_COST = 10;
-const FOLDER_UPLOAD = path.join(__dirname, '..', '..', 'uploads');
-
-async function hapusFile(daftar) {
-  await Promise.all(daftar.filter(Boolean).map((f) => fs.unlink(f.path).catch(() => {})));
-}
-
-async function hapusLama(pathRelatif) {
-  if (!pathRelatif) return;
-  const penuh = path.join(FOLDER_UPLOAD, pathRelatif);
-  if (!penuh.startsWith(path.join(FOLDER_UPLOAD, 'bengkel') + path.sep)) return;
-  await fs.unlink(penuh).catch(() => {});
-}
-
-async function isiGambarValid(file) {
-  const fh = await fs.open(file.path, 'r');
-  try {
-    const buf = Buffer.alloc(4);
-    await fh.read(buf, 0, 4, 0);
-    return (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) || buf.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
-  } finally {
-    await fh.close();
-  }
-}
 
 async function muatData(req) {
   const user = await User.cariById(req.session.user.id);
@@ -89,10 +66,7 @@ exports.simpan = async (req, res, next) => {
     };
     const password = String(b.password || '');
 
-    const gagal = async (pesan) => {
-      await hapusFile([foto, qris]);
-      return tampil(req, res, { error: pesan, isian, status: 400 });
-    };
+    const gagal = (pesan) => tampil(req, res, { error: pesan, isian, status: 400 });
 
     if (isian.nama.length < 2 || isian.nama.length > 100) return gagal('Nama harus 2 sampai 100 karakter.');
     if (isian.telepon && !/^[0-9+\s-]{8,20}$/.test(isian.telepon)) return gagal('Nomor telepon tidak valid.');
@@ -108,8 +82,6 @@ exports.simpan = async (req, res, next) => {
       for (const f of [foto, qris]) {
         if (f && !(await isiGambarValid(f))) return gagal('File harus berformat JPG atau PNG.');
       }
-    } else {
-      await hapusFile([foto, qris]);
     }
 
     const passwordHash = password ? await bcrypt.hash(password, BCRYPT_COST) : null;
@@ -128,28 +100,26 @@ exports.simpan = async (req, res, next) => {
         const u = isian.usaha;
         await Bengkel.ubahProfil(req.session.user.id, {
           namaUsaha: u.nama_usaha, alamat: u.alamat, kota: u.kota, kecamatan: u.kecamatan, deskripsi: u.deskripsi,
-          fotoPath: foto ? 'bengkel/' + foto.filename : null,
-          qrisPath: qris ? 'bengkel/' + qris.filename : null,
+          fotoPath: foto ? await Berkas.simpan(foto, false, client) : null,
+          qrisPath: qris ? await Berkas.simpan(qris, false, client) : null,
         }, client);
       }
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK');
-      await hapusFile([foto, qris]);
       throw err;
     } finally {
       client.release();
     }
 
     if (lama) {
-      if (foto) await hapusLama(lama.foto);
-      if (qris) await hapusLama(lama.qris);
+      if (foto) await Berkas.hapus(lama.foto);
+      if (qris) await Berkas.hapus(lama.qris);
     }
 
     req.session.user.nama = isian.nama;
     req.session.save((err) => (err ? next(err) : res.redirect((adalahBengkel ? '/bengkel/profil' : '/profil') + '?ok=1')));
   } catch (err) {
-    await hapusFile([foto, qris]);
     next(err);
   }
 };

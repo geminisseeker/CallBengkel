@@ -1,0 +1,26 @@
+<section class="wrap py-6 lg:py-8">
+  <p class="eyebrow">Pesanan <%= p.kode %></p>
+  <h1 class="mt-2 font-display text-3xl font-semibold lg:text-5xl">Beri ulasan</h1>
+  <p class="mt-2 text-sm text-teks-sekunder"><%= p.bengkel %> · <%= p.layanan %></p>
+
+  <form method="POST" action="/pesanan/<%= p.id %>/ulasan" class="mt-6 max-w-xl space-y-4">
+    <% if (error) { %><div role="alert" class="rounded-lg bg-ditolak-bg px-3 py-3 text-sm text-ditolak-fg"><%= error %></div><% } %>
+    <fieldset>
+      <legend class="field-label">Penilaian</legend>
+      <div class="flex gap-2">
+        <% [1, 2, 3, 4, 5].forEach((n) => { %>
+          <label class="chip cursor-pointer has-[:checked]:bg-aksi has-[:checked]:text-di-atas-aksi">
+            <input type="radio" name="rating" value="<%= n %>" class="sr-only" <%= String(isian.rating) === String(n) ? 'checked' : '' %> required>
+            <%= n %> ★
+          </label>
+        <% }) %>
+      </div>
+    </fieldset>
+    <div>
+      <label for="komentar" class="field-label">Komentar (opsional)</label>
+      <textarea id="komentar" name="komentar" rows="4" maxlength="500" placeholder="Ceritakan pengalamanmu" class="field-input"><%= isian.komentar %></textarea>
+    </div>
+    <button type="submit" class="btn-primary sm:w-auto">Kirim ulasan</button>
+    <a href="/pesanan/<%= p.id %>" class="block text-sm link-aksi">Batal</a>
+  </form>
+</section>

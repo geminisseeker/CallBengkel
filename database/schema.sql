@@ -1,4 +1,12 @@
-DROP TABLE IF EXISTS ulasan, pesan, pembayaran, tawaran, pesanan, riwayat_motor, layanan, bengkel, users CASCADE;
+DROP TABLE IF EXISTS berkas, ulasan, pesan, pembayaran, tawaran, rincian_biaya, pesanan_item, pesanan, riwayat_motor, layanan, bengkel, users CASCADE;
+
+CREATE TABLE berkas (
+  id         SERIAL PRIMARY KEY,
+  tipe       VARCHAR(20) NOT NULL,
+  data       BYTEA NOT NULL,
+  privat     BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 CREATE TABLE users (
   id            SERIAL PRIMARY KEY,
@@ -60,8 +68,24 @@ CREATE TABLE pesanan (
                  CHECK (status IN ('diajukan', 'diterima', 'dikerjakan', 'nego', 'bayar',
                                    'selesai', 'ditolak', 'dibatalkan')),
   harga_sementara INTEGER CHECK (harga_sementara >= 0),
-  harga_akhir     INTEGER CHECK (harga_akhir >= 0),
+  harga_akhir     NUMERIC(12,1) CHECK (harga_akhir >= 0),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE pesanan_item (
+  id         SERIAL PRIMARY KEY,
+  pesanan_id INTEGER NOT NULL REFERENCES pesanan(id) ON DELETE CASCADE,
+  layanan_id INTEGER REFERENCES layanan(id) ON DELETE SET NULL,
+  nama       VARCHAR(100) NOT NULL,
+  kelas_cc   VARCHAR(15) NOT NULL,
+  harga      INTEGER NOT NULL CHECK (harga >= 0)
+);
+
+CREATE TABLE rincian_biaya (
+  id         SERIAL PRIMARY KEY,
+  pesanan_id INTEGER NOT NULL REFERENCES pesanan(id) ON DELETE CASCADE,
+  nama       VARCHAR(100) NOT NULL,
+  harga      INTEGER NOT NULL CHECK (harga >= 0)
 );
 
 CREATE TABLE tawaran (
@@ -100,5 +124,7 @@ CREATE TABLE ulasan (
 CREATE INDEX idx_layanan_bengkel  ON layanan(bengkel_id);
 CREATE INDEX idx_pesanan_pengguna ON pesanan(pengguna_id);
 CREATE INDEX idx_pesanan_bengkel  ON pesanan(bengkel_id);
+CREATE INDEX idx_item_pesanan     ON pesanan_item(pesanan_id);
+CREATE INDEX idx_rincian_pesanan  ON rincian_biaya(pesanan_id);
 CREATE INDEX idx_tawaran_pesanan  ON tawaran(pesanan_id);
 CREATE INDEX idx_pesan_pesanan    ON pesan(pesanan_id);

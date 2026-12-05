@@ -1,10 +1,11 @@
-const fs = require('fs/promises');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const pool = require('../config/db');
 const { uploadBengkel } = require('../config/upload');
 const User = require('../models/user');
 const Bengkel = require('../models/bengkel');
+const Berkas = require('../models/berkas');
+const { isiGambarValid } = require('../utils/gambar');
 const { halamanSetelahMasuk } = require('../middleware/auth');
 
 const BCRYPT_COST = 10;
@@ -29,10 +30,6 @@ function mulaiSesi(req, user, bengkelTerverifikasi) {
       req.session.save((err2) => (err2 ? reject(err2) : resolve()));
     });
   });
-}
-
-async function hapusFile(daftar) {
-  await Promise.all(daftar.filter(Boolean).map((f) => fs.unlink(f.path).catch(() => {})));
 }
 
 exports.formMasuk = (req, res) => tampilMasuk(res, null);
@@ -75,10 +72,7 @@ exports.daftar = async (req, res, next) => {
   const files = req.files || {};
   const foto = files.foto_bengkel && files.foto_bengkel[0];
   const qris = files.qris && files.qris[0];
-  const gagal = async (pesan, status = 400) => {
-    await hapusFile([foto, qris]);
-    return tampilDaftar(res, pesan, status);
-  };
+  const gagal = (pesan, status = 400) => tampilDaftar(res, pesan, status);
 
   try {
     const b = req.body;
@@ -104,13 +98,8 @@ exports.daftar = async (req, res, next) => {
       if (!namaUsaha || !alamat || !kota || !deskripsi) return gagal('Lengkapi data bengkel.');
       if (namaUsaha.length > 120 || alamat.length > 200 || kota.length > 80) return gagal('Data bengkel terlalu panjang.');
       if (!foto || !qris) return gagal('Unggah foto bengkel dan QRIS pembayaran.');
-      dataBengkel = {
-        namaUsaha, alamat, kota, deskripsi,
-        fotoPath: 'bengkel/' + foto.filename,
-        qrisPath: 'bengkel/' + qris.filename,
-      };
-    } else {
-      await hapusFile([foto, qris]);
+      if (!(await isiGambarValid(foto)) || !(await isiGambarValid(qris))) return gagal('File harus berformat JPG atau PNG.');
+      dataBengkel = { namaUsaha, alamat, kota, deskripsi };
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
@@ -120,7 +109,11 @@ exports.daftar = async (req, res, next) => {
     try {
       await client.query('BEGIN');
       user = await User.buat({ nama, email, passwordHash, telepon, role: peran }, client);
-      if (dataBengkel) await Bengkel.buat({ userId: user.id, ...dataBengkel }, client);
+      if (dataBengkel) {
+        const fotoPath = await Berkas.simpan(foto, false, client);
+        const qrisPath = await Berkas.simpan(qris, false, client);
+        await Bengkel.buat({ userId: user.id, ...dataBengkel, fotoPath, qrisPath }, client);
+      }
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK');
@@ -133,7 +126,6 @@ exports.daftar = async (req, res, next) => {
     await mulaiSesi(req, user, false);
     res.redirect(halamanSetelahMasuk(req.session.user));
   } catch (err) {
-    await hapusFile([foto, qris]);
     next(err);
   }
 };
